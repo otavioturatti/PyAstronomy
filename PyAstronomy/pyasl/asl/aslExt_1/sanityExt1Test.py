@@ -439,6 +439,28 @@ class TestSanityOfPyaslExt1(unittest.TestCase):
         self.assertTrue(lteff1 > lteff2 > lteff3,
                         msg="Float subtype, wrong order of luminosities")
 
+    def testsanity_SpecTypeDeJagerLatestType(self):
+        """
+        M10 is the latest type covered by SpecTypeDeJager
+        """
+        from PyAstronomy import pyasl
+        from PyAstronomy.pyaC import pyaErrors as PE
+
+        sdj = pyasl.SpecTypeDeJager()
+
+        llum1, lteff1 = sdj.lumAndTeff("M9.5", "V")
+        llum2, lteff2 = sdj.lumAndTeff("M10", "V")
+        self.assertTrue(llum1 > llum2, msg="M10 V, wrong order of luminosities")
+        self.assertTrue(lteff1 > lteff2, msg="M10 V, wrong order of temperatures")
+        self.assertEqual(sdj.lumAndTeff("M10.0", "V"), (llum2, lteff2))
+
+        # Beyond the range of the calibration
+        for spt in ["M10.5", "M11", "K10"]:
+            with self.assertRaises(PE.PyAValError) as cm:
+                sdj.lumAndTeff(spt, "V")
+            # The suggested solution lists spectral types
+            self.assertIn("M9, M10", cm.exception.solution[0])
+
     def testsanity_MMSCETSTableExample(self):
         """
         Sanity of example for MMSCETS table

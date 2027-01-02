@@ -146,11 +146,12 @@ class SpecTypeDeJager(object):
         Subtype : float
             Subtype as a float (e.g., 8.5)
         """
-        r = re.match(r"^\s*([OBAFGKM])(([\d])(\.\d+)?)\s*$", spt)
-        if r is None:
+        r = re.match(r"^\s*([OBAFGKM])((10|\d)(\.\d+)?)\s*$", spt)
+        # The calibration ends at M10 (no M10.5)
+        if (r is None) or (float(r.group(2)) > 10):
             raise (PE.PyAValError("'" + str(spt) + "' is not a valid spectral type.",
                                   where="SpecTypeDeJager",
-                                  solution="Use either of (also with float subtype): " + ', '.join(list(self._btable))))
+                                  solution="Use either of (also with float subtype): " + ', '.join(self._types)))
         return r.group(1)+r.group(3), float(r.group(2))
 
     def lumAndTeff(self, spt, lk):
